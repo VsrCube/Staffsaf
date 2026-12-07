@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, LogIn, Moon, Sun } from 'lucide-react';
 import { useAuth, getRoleHome } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -17,6 +17,8 @@ export default function Login() {
   const { isDark, toggleTheme } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const demoParam = searchParams.get('demo');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,10 +26,35 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    const matchedDemo = demoParam
+      ? DEMO_ACCOUNTS.find((a) => a.role.toLowerCase() === demoParam.toLowerCase())
+      : null;
+
+    if (matchedDemo) {
+      if (user?.role === matchedDemo.role) {
+        navigate(getRoleHome(matchedDemo.role), { replace: true });
+        return;
+      }
+      setEmail(matchedDemo.email);
+      setPassword(matchedDemo.password);
+      setSubmitting(true);
+      login(matchedDemo.email, matchedDemo.password)
+        .then((data) => {
+          const role = data?.user?.role || matchedDemo.role;
+          toast.success('Demo Workspace Ready', `Signed in as ${matchedDemo.role}`);
+          navigate(getRoleHome(role), { replace: true });
+        })
+        .catch((err) => {
+          setError(err.message || 'Unable to launch demo account.');
+          setSubmitting(false);
+        });
+      return;
+    }
+
     if (user?.role) {
       navigate(getRoleHome(user.role), { replace: true });
     }
-  }, [user, navigate]);
+  }, [demoParam, user, login, navigate, toast]);
 
   function handleDemoFill(account) {
     setEmail(account.email);

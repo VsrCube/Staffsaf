@@ -446,7 +446,7 @@ export default function Landing() {
                 {preview.summary}
               </p>
 
-              <Link to="/login" className="btn btn-sm btn-fill-primary">
+              <Link to={`/login?demo=${activeRole}`} className="btn btn-sm btn-fill-primary">
                 <span>Try {activeRole} Demo</span>
                 <ArrowRight size={14} />
               </Link>
