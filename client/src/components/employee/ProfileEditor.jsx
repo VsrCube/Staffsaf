@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, Save, UserCheck } from 'lucide-react';
+import { AlertCircle, Save, UserCheck } from '../ui/AnimatedIcons';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../ui/Toast';

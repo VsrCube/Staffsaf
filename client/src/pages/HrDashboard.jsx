@@ -7,7 +7,7 @@ import {
   FileText,
   CalendarCheck,
   RefreshCw,
-} from 'lucide-react';
+} from '../components/ui/AnimatedIcons';
 import { api } from '../api/client';
 import AppShell from '../components/layout/AppShell';
 import KpiCard from '../components/ui/KpiCard';
@@ -130,33 +130,35 @@ export default function HrDashboard() {
         />
       </section>
 
-      {activeTab === 'leaves' && (
-        <LeaveApplicationsTable
-          leaves={leaves}
-          loading={loading}
-          onLeaveUpdated={handleLeaveUpdated}
-        />
-      )}
+      <div key={activeTab} className="tab-panel" role="tabpanel">
+        {activeTab === 'leaves' && (
+          <LeaveApplicationsTable
+            leaves={leaves}
+            loading={loading}
+            onLeaveUpdated={handleLeaveUpdated}
+          />
+        )}
 
-      {activeTab === 'employees' && (
-        <EmployeeCRUD
-          employees={employees}
-          loading={loading}
-          onRefresh={() => loadAll(true)}
-        />
-      )}
+        {activeTab === 'employees' && (
+          <EmployeeCRUD
+            employees={employees}
+            loading={loading}
+            onRefresh={() => loadAll(true)}
+          />
+        )}
 
-      {activeTab === 'announcements' && (
-        <AnnouncementsManager
-          announcements={announcements}
-          loading={loading}
-          onRefresh={() => loadAll(true)}
-        />
-      )}
+        {activeTab === 'announcements' && (
+          <AnnouncementsManager
+            announcements={announcements}
+            loading={loading}
+            onRefresh={() => loadAll(true)}
+          />
+        )}
 
-      {activeTab === 'attendance' && (
-        <AttendanceSummary attendance={attendance} loading={loading} />
-      )}
+        {activeTab === 'attendance' && (
+          <AttendanceSummary attendance={attendance} loading={loading} />
+        )}
+      </div>
     </AppShell>
   );
 }

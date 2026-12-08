@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, CalendarPlus } from 'lucide-react';
+import { AlertCircle, CalendarPlus } from '../ui/AnimatedIcons';
 import { api } from '../../api/client';
 import { useToast } from '../ui/Toast';
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Megaphone, Trash2, Send } from 'lucide-react';
+import { Megaphone, Trash2, Send } from '../ui/AnimatedIcons';
 import { api } from '../../api/client';
 import StatusBadge from '../ui/StatusBadge';
 import { useToast } from '../ui/Toast';

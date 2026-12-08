@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, LogIn, Moon, Sun } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight } from '../components/ui/AnimatedIcons';
 import { useAuth, getRoleHome } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../components/ui/Toast';
 import StaffSafLogo from '../components/ui/StaffSafLogo';
+import LoginRabbit from '../components/ui/LoginRabbit';
 
 const DEMO_ACCOUNTS = [
   { role: 'HR', email: 'hr@staffsaf.io', password: 'Demo@1234' },
@@ -14,7 +14,6 @@ const DEMO_ACCOUNTS = [
 
 export default function Login() {
   const { user, login } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -22,8 +21,29 @@ export default function Login() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [focusedField, setFocusedField] = useState('idle');
+  const [signInHovered, setSignInHovered] = useState(false);
+  const [backHovered, setBackHovered] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const rabbitMode =
+    focusedField === 'password'
+      ? 'shy'
+      : focusedField === 'email'
+        ? 'awe'
+        : 'idle';
+  const lookProgress = Math.min(1, email.length / 22);
+  const isFormFilled = Boolean(email.trim() && password.length > 0);
+
+  const lowerEmail = email.trim().toLowerCase();
+  const detectedRole = lowerEmail.includes('hr')
+    ? 'hr'
+    : lowerEmail.includes('manager')
+      ? 'manager'
+      : lowerEmail.includes('employee')
+        ? 'employee'
+        : undefined;
 
   useEffect(() => {
     const matchedDemo = demoParam
@@ -91,12 +111,15 @@ export default function Login() {
 
   return (
     <div
+      data-role={detectedRole}
       style={{
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: 'var(--bg-canvas)',
+        backgroundImage: 'var(--bg-canvas-gradient, none)',
         padding: '20px 24px 40px',
+        transition: 'background-color 260ms ease',
       }}
     >
       <header
@@ -112,6 +135,10 @@ export default function Login() {
       >
         <Link
           to="/"
+          onMouseEnter={() => setBackHovered(true)}
+          onMouseLeave={() => setBackHovered(false)}
+          onFocus={() => setBackHovered(true)}
+          onBlur={() => setBackHovered(false)}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -124,16 +151,6 @@ export default function Login() {
           <ArrowLeft size={15} />
           <span>Back to StaffSaf</span>
         </Link>
-
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="btn btn-secondary btn-sm"
-          aria-label={isDark ? 'Switch to Finnova light theme' : 'Switch to Helios dark theme'}
-        >
-          {isDark ? <Sun size={14} /> : <Moon size={14} />}
-          <span>{isDark ? 'Finnova' : 'Helios'}</span>
-        </button>
       </header>
 
       <main
@@ -154,14 +171,22 @@ export default function Login() {
             boxShadow: 'var(--shadow-md)',
           }}
         >
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-              <StaffSafLogo size={30} />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: 22 }}>
+            <LoginRabbit
+              mode={rabbitMode}
+              lookProgress={lookProgress}
+              completed={signInHovered && isFormFilled}
+              sad={signInHovered && !isFormFilled}
+              waving={backHovered}
+              role={detectedRole}
+            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 14, marginBottom: 6 }}>
+              <StaffSafLogo size={24} />
               <span style={{ fontWeight: 700, fontSize: 15, fontFamily: 'var(--font-display)' }}>
                 StaffSaf
               </span>
             </div>
-            <h1 style={{ fontSize: 22, fontWeight: 700 }}>Sign in to your workspace</h1>
+            <h1 style={{ fontSize: 21, fontWeight: 700 }}>Sign in to your workspace</h1>
             <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginTop: 4 }}>
               Enter your credentials or use a demo account below.
             </p>
@@ -186,6 +211,8 @@ export default function Login() {
                 placeholder="name@staffsaf.io"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onFocus={() => setFocusedField('email')}
+                onBlur={() => setFocusedField((prev) => (prev === 'email' ? 'idle' : prev))}
                 autoComplete="email"
                 required
               />
@@ -202,6 +229,8 @@ export default function Login() {
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => setFocusedField('password')}
+                onBlur={() => setFocusedField((prev) => (prev === 'password' ? 'idle' : prev))}
                 autoComplete="current-password"
                 required
               />
@@ -211,10 +240,14 @@ export default function Login() {
               type="submit"
               className="btn btn-primary"
               disabled={submitting}
+              onMouseEnter={() => setSignInHovered(true)}
+              onMouseLeave={() => setSignInHovered(false)}
+              onFocus={() => setSignInHovered(true)}
+              onBlur={() => setSignInHovered(false)}
               style={{ width: '100%', marginTop: 4, padding: '11px 16px' }}
             >
-              <LogIn size={16} />
               <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
+              <ArrowRight size={16} />
             </button>
           </form>
 

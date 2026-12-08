@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, X, Search, Calendar, UserCheck } from 'lucide-react';
+import { Check, X, Search, Calendar, UserCheck } from '../ui/AnimatedIcons';
 import { api } from '../../api/client';
 import StatusBadge from '../ui/StatusBadge';
 import { useToast } from '../ui/Toast';
@@ -231,7 +231,7 @@ export default function ManagerLeavePanel({
                 </button>
                 <button
                   type="button"
-                  className="btn btn-danger btn-sm"
+                  className={`btn btn-danger btn-sm${leave.status === 'Rejected' ? ' is-already-rejected' : ''}`}
                   style={{ flex: 1 }}
                   disabled={submittingId === leave._id || leave.status === 'Rejected'}
                   onClick={() => handleDecision(leave._id, 'Rejected')}

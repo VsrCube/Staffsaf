@@ -7,7 +7,7 @@ import {
   Megaphone,
   RefreshCw,
   User,
-} from 'lucide-react';
+} from '../components/ui/AnimatedIcons';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ui/Toast';
@@ -152,37 +152,32 @@ export default function EmployeeDashboard() {
         />
       </div>
 
-      {activeTab === 'announcements' && (
-        <AnnouncementsFeed
-          announcements={announcements}
-          trainings={trainings}
-          loading={loading}
-        />
-      )}
+      <div key={activeTab} className="tab-panel" role="tabpanel">
+        {activeTab === 'announcements' && (
+          <AnnouncementsFeed
+            announcements={announcements}
+            trainings={trainings}
+            loading={loading}
+          />
+        )}
 
-      {activeTab === 'leaves' && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-            gap: 20,
-            alignItems: 'start',
-          }}
-        >
-          <LeaveApplyForm onSuccess={handleLeaveCreated} />
-          <LeaveHistory leaves={leaves} loading={loading} />
-        </div>
-      )}
+        {activeTab === 'leaves' && (
+          <div className="leaves-layout">
+            <LeaveApplyForm onSuccess={handleLeaveCreated} />
+            <LeaveHistory leaves={leaves} loading={loading} />
+          </div>
+        )}
 
-      {activeTab === 'attendance' && (
-        <AttendancePanel
-          attendance={attendance}
-          loading={loading}
-          onAttendanceUpdated={handleAttendanceUpdated}
-        />
-      )}
+        {activeTab === 'attendance' && (
+          <AttendancePanel
+            attendance={attendance}
+            loading={loading}
+            onAttendanceUpdated={handleAttendanceUpdated}
+          />
+        )}
 
-      {activeTab === 'profile' && <ProfileEditor />}
+        {activeTab === 'profile' && <ProfileEditor />}
+      </div>
     </AppShell>
   );
 }

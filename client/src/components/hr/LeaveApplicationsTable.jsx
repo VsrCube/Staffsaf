@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, X, Search, Calendar, UserCheck, Clock } from 'lucide-react';
+import { Check, X, Search, Calendar, UserCheck, Clock } from '../ui/AnimatedIcons';
 import { api } from '../../api/client';
 import DataTable from '../ui/DataTable';
 import StatusBadge from '../ui/StatusBadge';
@@ -328,7 +328,7 @@ export default function LeaveApplicationsTable({
                 </button>
                 <button
                   type="button"
-                  className="btn btn-danger"
+                  className={`btn btn-danger${selectedLeave.status === 'Rejected' ? ' is-already-rejected' : ''}`}
                   style={{ flex: 1 }}
                   disabled={
                     submittingId === selectedLeave._id ||

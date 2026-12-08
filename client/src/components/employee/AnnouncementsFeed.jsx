@@ -1,4 +1,4 @@
-import { Calendar, GraduationCap, Megaphone, User } from 'lucide-react';
+import { Calendar, GraduationCap, Megaphone, User } from '../ui/AnimatedIcons';
 import StatusBadge from '../ui/StatusBadge';
 
 function formatDate(dateStr) {

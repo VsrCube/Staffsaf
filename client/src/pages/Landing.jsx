@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -6,12 +6,9 @@ import {
   CalendarClock,
   CheckCircle2,
   GraduationCap,
-  Moon,
   ShieldCheck,
-  Sun,
   Users,
-} from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+} from '../components/ui/AnimatedIcons';
 import { useAuth, getRoleHome } from '../context/AuthContext';
 import StaffSafLogo from '../components/ui/StaffSafLogo';
 import { WorkspaceDeskArt } from '../components/ui/WorkspaceArt';
@@ -110,53 +107,67 @@ const ROLE_PREVIEWS = {
 
 const ROLE_BG_THEMES = {
   Employee: {
-    light: {
-      gradient:
-        'radial-gradient(ellipse at center, rgba(59, 130, 246, 0.22) 0%, rgba(96, 165, 250, 0.13) 68%, rgba(147, 197, 253, 0.05) 100%)',
-      ring: 'rgba(59, 130, 246, 0.48)',
-    },
-    dark: {
-      gradient:
-        'radial-gradient(ellipse at center, rgba(37, 99, 235, 0.34) 0%, rgba(29, 78, 216, 0.18) 68%, rgba(30, 58, 138, 0.06) 100%)',
-      ring: 'rgba(96, 165, 250, 0.45)',
-    },
+    gradient:
+      'radial-gradient(ellipse at center, rgba(92, 122, 170, 0.24) 0%, rgba(108, 127, 173, 0.14) 68%, rgba(92, 122, 170, 0.04) 100%)',
+    ring: 'rgba(108, 127, 173, 0.5)',
+    cardBg: 'linear-gradient(155deg, #2B2F40 0%, #5C7AAA 52%, #6C7FAD 100%)',
+    cardBorder: 'rgba(212, 221, 233, 0.3)',
+    cardShadow: '0 20px 44px rgba(43, 47, 64, 0.24)',
+    cardMuted: '#D4DDE9',
+    pillBg: 'rgba(255, 255, 255, 0.12)',
+    pillText: '#F4F7FA',
+    accent: '#5C7AAA',
+    secondary: '#6C7FAD',
   },
   HR: {
-    light: {
-      gradient:
-        'radial-gradient(ellipse at center, rgba(16, 185, 129, 0.22) 0%, rgba(52, 211, 153, 0.13) 68%, rgba(110, 231, 183, 0.05) 100%)',
-      ring: 'rgba(16, 185, 129, 0.48)',
-    },
-    dark: {
-      gradient:
-        'radial-gradient(ellipse at center, rgba(5, 150, 105, 0.34) 0%, rgba(4, 120, 87, 0.18) 68%, rgba(6, 78, 59, 0.06) 100%)',
-      ring: 'rgba(52, 211, 153, 0.45)',
-    },
+    gradient:
+      'radial-gradient(ellipse at center, rgba(72, 118, 40, 0.22) 0%, rgba(71, 159, 119, 0.14) 68%, rgba(72, 118, 40, 0.04) 100%)',
+    ring: 'rgba(71, 159, 119, 0.48)',
+    cardBg: 'linear-gradient(155deg, #0D211A 0%, #487628 52%, #479F77 100%)',
+    cardBorder: 'rgba(188, 222, 202, 0.28)',
+    cardShadow: '0 20px 44px rgba(13, 33, 26, 0.24)',
+    cardMuted: '#DCEFE3',
+    pillBg: 'rgba(255, 255, 255, 0.12)',
+    pillText: '#F1F8F4',
+    accent: '#487628',
+    secondary: '#479F77',
   },
   Manager: {
-    light: {
-      gradient:
-        'radial-gradient(ellipse at center, rgba(249, 115, 22, 0.22) 0%, rgba(251, 146, 60, 0.13) 68%, rgba(253, 186, 116, 0.05) 100%)',
-      ring: 'rgba(249, 115, 22, 0.48)',
-    },
-    dark: {
-      gradient:
-        'radial-gradient(ellipse at center, rgba(234, 88, 12, 0.34) 0%, rgba(194, 65, 12, 0.18) 68%, rgba(124, 45, 18, 0.06) 100%)',
-      ring: 'rgba(251, 146, 60, 0.45)',
-    },
+    gradient:
+      'radial-gradient(ellipse at center, rgba(231, 218, 189, 0.55) 0%, rgba(201, 188, 173, 0.32) 68%, rgba(231, 218, 189, 0.08) 100%)',
+    ring: 'rgba(201, 188, 173, 0.58)',
+    cardBg: 'linear-gradient(155deg, #2B221F 0%, #7A6054 52%, #A0846F 100%)',
+    cardBorder: 'rgba(201, 188, 173, 0.36)',
+    cardShadow: '0 20px 44px rgba(43, 34, 31, 0.24)',
+    cardMuted: '#E7DABD',
+    pillBg: 'rgba(201, 188, 173, 0.22)',
+    pillText: '#F8F6F4',
+    accent: '#8A6B3E',
+    secondary: '#C9BCAD',
   },
 };
 
 export default function Landing() {
-  const { isDark, toggleTheme } = useTheme();
   const { user } = useAuth();
   const [activeRole, setActiveRole] = useState('Employee');
   const [ripple, setRipple] = useState(null);
+  const employeeTabRef = useRef(null);
+
+  useEffect(() => {
+    const el = employeeTabRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    setRipple({
+      role: 'Employee',
+      x: Math.round(rect.left + rect.width / 2),
+      y: Math.round(rect.top + rect.height / 2),
+      key: Date.now(),
+    });
+  }, []);
 
   const preview = ROLE_PREVIEWS[activeRole];
-  const roleTheme = ripple
-    ? ROLE_BG_THEMES[ripple.role]?.[isDark ? 'dark' : 'light']
-    : null;
+  const activeCardTheme = ROLE_BG_THEMES[activeRole] || ROLE_BG_THEMES.Employee;
+  const roleTheme = ripple ? ROLE_BG_THEMES[ripple.role] : null;
 
   const handleRoleSelect = (roleKey, event) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -196,16 +207,6 @@ export default function Landing() {
           </Link>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="btn btn-sm btn-nav-theme"
-              aria-label={isDark ? 'Switch to Finnova light theme' : 'Switch to Helios dark theme'}
-            >
-              {isDark ? <Sun size={15} /> : <Moon size={15} />}
-              <span>{isDark ? 'Finnova' : 'Helios'}</span>
-            </button>
-
             {user ? (
               <Link
                 to={getRoleHome(user.role)}
@@ -308,11 +309,13 @@ export default function Landing() {
           <div
             className="card"
             style={{
-              backgroundColor: 'var(--detail-bg)',
-              color: 'var(--detail-text)',
-              border: '1px solid var(--detail-border)',
+              background: activeCardTheme.cardBg,
+              color: '#F8FAFC',
+              border: `1px solid ${activeCardTheme.cardBorder}`,
+              boxShadow: activeCardTheme.cardShadow,
               padding: 28,
               borderRadius: 'var(--radius-xl)',
+              transition: 'background 320ms ease, border-color 320ms ease, box-shadow 320ms ease',
             }}
           >
             <div
@@ -322,14 +325,14 @@ export default function Landing() {
                 alignItems: 'center',
                 paddingBottom: 16,
                 marginBottom: 20,
-                borderBottom: '1px solid var(--detail-border)',
+                borderBottom: `1px solid ${activeCardTheme.cardBorder}`,
               }}
             >
               <div>
-                <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--detail-text-muted)' }}>
+                <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', color: activeCardTheme.cardMuted }}>
                   System Architecture
                 </div>
-                <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4 }}>
+                <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4, color: '#FFFFFF' }}>
                   Three-Role RBAC Workspace
                 </div>
               </div>
@@ -340,46 +343,23 @@ export default function Landing() {
                   fontWeight: 600,
                   padding: '4px 10px',
                   borderRadius: 'var(--radius-pill)',
-                  backgroundColor: 'var(--detail-surface)',
-                  color: 'var(--detail-text)',
-                  border: '1px solid var(--detail-border)',
+                  backgroundColor: activeCardTheme.pillBg,
+                  color: activeCardTheme.pillText,
+                  border: `1px solid ${activeCardTheme.cardBorder}`,
                 }}
               >
                 v2.0
               </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
-              {[
-                { label: 'Roles', value: '3' },
-                { label: 'Modules', value: '6' },
-                { label: 'Demo Ready', value: '100%' },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  style={{
-                    backgroundColor: 'var(--detail-surface)',
-                    border: '1px solid var(--detail-border)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '12px 14px',
-                  }}
-                >
-                  <div style={{ fontSize: 11, color: 'var(--detail-text-muted)' }}>{stat.label}</div>
-                  <div className="tabular-nums" style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>
-                    {stat.value}
-                  </div>
-                </div>
-              ))}
-            </div>
-
             <div style={{ marginBottom: 18 }}>
-              <WorkspaceDeskArt />
+              <WorkspaceDeskArt activeRole={activeRole} />
             </div>
 
-            <div style={{ fontSize: 13, color: 'var(--detail-text-muted)', lineHeight: 1.55 }}>
-              Instant demo access available on the sign-in screen for <strong style={{ color: 'var(--detail-text)' }}>HR</strong>,{' '}
-              <strong style={{ color: 'var(--detail-text)' }}>Manager</strong>, and{' '}
-              <strong style={{ color: 'var(--detail-text)' }}>Employee</strong> accounts.
+            <div style={{ fontSize: 13, color: activeCardTheme.cardMuted, lineHeight: 1.55 }}>
+              Instant demo access available on the sign-in screen for <strong style={{ color: '#FFFFFF' }}>HR</strong>,{' '}
+              <strong style={{ color: '#FFFFFF' }}>Manager</strong>, and{' '}
+              <strong style={{ color: '#FFFFFF' }}>Employee</strong> accounts.
             </div>
           </div>
         </section>
@@ -406,6 +386,7 @@ export default function Landing() {
               {Object.keys(ROLE_PREVIEWS).map((roleKey) => (
                 <button
                   key={roleKey}
+                  ref={roleKey === 'Employee' ? employeeTabRef : undefined}
                   type="button"
                   role="tab"
                   aria-selected={activeRole === roleKey}
@@ -435,8 +416,9 @@ export default function Landing() {
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.08em',
-                  color: 'var(--accent-primary)',
+                  color: activeCardTheme.accent,
                   marginBottom: 8,
+                  transition: 'color 260ms ease',
                 }}
               >
                 {preview.label}
@@ -446,7 +428,16 @@ export default function Landing() {
                 {preview.summary}
               </p>
 
-              <Link to={`/login?demo=${activeRole}`} className="btn btn-sm btn-fill-primary">
+              <Link
+                to={`/login?demo=${activeRole}`}
+                className="btn btn-sm btn-fill-primary"
+                style={{
+                  backgroundColor: activeCardTheme.accent,
+                  borderColor: activeCardTheme.accent,
+                  color: '#FFFFFF',
+                  transition: 'background-color 260ms ease, border-color 260ms ease, transform 140ms ease',
+                }}
+              >
                 <span>Try {activeRole} Demo</span>
                 <ArrowRight size={14} />
               </Link>
@@ -495,7 +486,7 @@ export default function Landing() {
                   >
                     <CheckCircle2
                       size={16}
-                      style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: 2 }}
+                      style={{ color: activeCardTheme.accent, flexShrink: 0, marginTop: 2, transition: 'color 260ms ease' }}
                     />
                     <span>{item}</span>
                   </li>
@@ -545,17 +536,14 @@ export default function Landing() {
                     >
                       <div
                         style={{
-                          width: 38,
-                          height: 38,
-                          borderRadius: 'var(--radius-md)',
-                          backgroundColor: 'var(--accent-primary-soft)',
-                          color: 'var(--accent-primary)',
+                          color: activeCardTheme.accent,
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',
+                          transition: 'color 260ms ease',
                         }}
                       >
-                        <Icon size={18} />
+                        <Icon size={22} strokeWidth={1.75} />
                       </div>
                       <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.03em' }}>
                         {cap.meta}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2 } from '../ui/AnimatedIcons';
 import { api } from '../../api/client';
 import DataTable from '../ui/DataTable';
 import ModalDrawer from '../ui/ModalDrawer';

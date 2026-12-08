@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw } from '../ui/AnimatedIcons';
 import DataTable from '../ui/DataTable';
 import StatusBadge from '../ui/StatusBadge';
 import MiniChart from '../ui/MiniChart';

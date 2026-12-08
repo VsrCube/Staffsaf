@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Pencil, Trash2, Calendar, User, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, Calendar, User, Users } from '../ui/AnimatedIcons';
 import { api } from '../../api/client';
 import ModalDrawer from '../ui/ModalDrawer';
 import { useToast } from '../ui/Toast';

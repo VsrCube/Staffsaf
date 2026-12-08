@@ -24,7 +24,6 @@ export default function StatusBadge({ status, variant, children }) {
 
   return (
     <span className={`status-badge ${resolvedVariant}`}>
-      <span className="status-badge-dot" aria-hidden="true" />
       <span>{label}</span>
     </span>
   );

@@ -1,10 +1,114 @@
-import { useMemo, useState } from 'react';
-import { Clock, LogIn, LogOut } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Clock, LogIn, LogOut } from '../ui/AnimatedIcons';
 import { api } from '../../api/client';
 import { useToast } from '../ui/Toast';
 import DataTable from '../ui/DataTable';
 import MiniChart from '../ui/MiniChart';
 import StatusBadge from '../ui/StatusBadge';
+
+const HOLD_DURATION_MS = 1200;
+
+function HoldActionButton({
+  className = 'btn btn-primary',
+  icon: Icon,
+  label,
+  holdingLabel = 'Keep holding...',
+  loadingLabel = 'Recording...',
+  loading = false,
+  onComplete,
+}) {
+  const [holding, setHolding] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const rafRef = useRef(null);
+  const startTimeRef = useRef(null);
+  const completedRef = useRef(false);
+
+  const stopHold = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    startTimeRef.current = null;
+    setHolding(false);
+    setProgress(0);
+  }, []);
+
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const startHold = useCallback(() => {
+    if (loading || holding) return;
+    completedRef.current = false;
+    setHolding(true);
+    startTimeRef.current = performance.now();
+
+    const tick = (now) => {
+      if (!startTimeRef.current) return;
+      const elapsed = now - startTimeRef.current;
+      const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
+      setProgress(pct);
+
+      if (pct >= 100) {
+        if (!completedRef.current) {
+          completedRef.current = true;
+          stopHold();
+          onComplete?.();
+        }
+        return;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+  }, [loading, holding, onComplete, stopHold]);
+
+  const handlePointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    startHold();
+  };
+
+  const handleKeyDown = (e) => {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+      e.preventDefault();
+      startHold();
+    }
+  };
+
+  const handleKeyUp = (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      stopHold();
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className={`${className} hold-btn${holding ? ' is-holding' : ''}`}
+      disabled={loading}
+      onPointerDown={handlePointerDown}
+      onPointerUp={stopHold}
+      onPointerCancel={stopHold}
+      onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
+      onBlur={stopHold}
+      aria-label={label}
+      style={{ width: '100%' }}
+    >
+      <span
+        className="hold-btn-fill"
+        aria-hidden="true"
+        style={{ transform: `scaleX(${progress / 100})` }}
+      />
+      <span className="hold-btn-content">
+        {Icon && <Icon size={16} />}
+        <span>{loading ? loadingLabel : holding ? holdingLabel : label}</span>
+      </span>
+    </button>
+  );
+}
 
 function getTodayUtcKey() {
   const now = new Date();
@@ -223,27 +327,23 @@ export default function AttendancePanel({
 
           <div style={{ display: 'flex', gap: 10 }}>
             {!isCheckedIn ? (
-              <button
-                type="button"
+              <HoldActionButton
                 className="btn btn-primary"
-                onClick={handleCheckIn}
-                disabled={actionLoading}
-                style={{ width: '100%' }}
-              >
-                <LogIn size={16} />
-                <span>{actionLoading ? 'Recording...' : 'Check In'}</span>
-              </button>
+                icon={LogIn}
+                label="Hold to Check In"
+                holdingLabel="Holding to Check In..."
+                loading={actionLoading}
+                onComplete={handleCheckIn}
+              />
             ) : !isCheckedOut ? (
-              <button
-                type="button"
+              <HoldActionButton
                 className="btn btn-secondary"
-                onClick={handleCheckOut}
-                disabled={actionLoading}
-                style={{ width: '100%' }}
-              >
-                <LogOut size={16} />
-                <span>{actionLoading ? 'Recording...' : 'Check Out'}</span>
-              </button>
+                icon={LogOut}
+                label="Hold to Check Out"
+                holdingLabel="Holding to Check Out..."
+                loading={actionLoading}
+                onComplete={handleCheckOut}
+              />
             ) : (
               <div
                 className="alert-banner success"

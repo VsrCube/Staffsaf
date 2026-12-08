@@ -1,7 +1,7 @@
+import { flushSync } from 'react-dom';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Sun, Moon, LogOut } from 'lucide-react';
+import { LogOut } from '../ui/AnimatedIcons';
 import { useAuth, getRoleHome } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import StaffSafLogo from '../ui/StaffSafLogo';
 import DefaultAvatar from '../ui/DefaultAvatar';
 
@@ -12,13 +12,40 @@ export default function AppShell({
   children,
 }) {
   const { user, logout } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
   const handleLogout = () => {
     logout();
     navigate('/login');
+  };
+
+  const handleTabClick = (nextTabId) => {
+    if (!onTabChange || nextTabId === activeTab) return;
+
+    const prevIndex = tabs.findIndex((t) => t.id === activeTab);
+    const nextIndex = tabs.findIndex((t) => t.id === nextTabId);
+    const direction = nextIndex > prevIndex ? 'tab-forward' : 'tab-backward';
+
+    const supportsTypedViewTransition =
+      typeof document !== 'undefined' &&
+      typeof document.startViewTransition === 'function' &&
+      typeof CSS !== 'undefined' &&
+      CSS.supports?.('selector(:active-view-transition-type(tab-forward))');
+
+    if (!supportsTypedViewTransition) {
+      onTabChange(nextTabId);
+      return;
+    }
+
+    document.startViewTransition({
+      update: () => {
+        flushSync(() => {
+          onTabChange(nextTabId);
+        });
+      },
+      types: [direction],
+    });
   };
 
   const defaultRouteTabs = user
@@ -29,8 +56,10 @@ export default function AppShell({
       ].filter(Boolean)
     : [];
 
+  const roleAttr = user?.role ? user.role.toLowerCase() : undefined;
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-role={roleAttr}>
       <header className="top-nav-wrap">
         <nav className="top-nav" aria-label="Primary navigation">
           <Link to={user ? getRoleHome(user.role) : '/'} className="nav-brand">
@@ -50,7 +79,7 @@ export default function AppShell({
                       role="tab"
                       aria-selected={isActive}
                       className={`nav-tab${isActive ? ' active' : ''}`}
-                      onClick={() => onTabChange?.(tab.id)}
+                      onClick={() => handleTabClick(tab.id)}
                     >
                       {Icon && <Icon size={15} />}
                       <span>{tab.label}</span>
@@ -72,16 +101,6 @@ export default function AppShell({
           </div>
 
           <div className="nav-actions">
-            <button
-              type="button"
-              className="nav-icon-btn"
-              onClick={toggleTheme}
-              title={isDark ? 'Switch to Finnova Light' : 'Switch to Helios Dark'}
-              aria-label="Toggle theme"
-            >
-              {isDark ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-
             {user && (
               <>
                 <div className="user-chip">

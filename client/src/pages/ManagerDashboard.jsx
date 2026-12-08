@@ -6,7 +6,7 @@ import {
   Users,
   FileText,
   RefreshCw,
-} from 'lucide-react';
+} from '../components/ui/AnimatedIcons';
 import { api } from '../api/client';
 import AppShell from '../components/layout/AppShell';
 import KpiCard from '../components/ui/KpiCard';
@@ -116,22 +116,24 @@ export default function ManagerDashboard() {
         />
       </section>
 
-      {activeTab === 'leaves' && (
-        <ManagerLeavePanel
-          leaves={leaves}
-          loading={loading}
-          onLeaveUpdated={handleLeaveUpdated}
-        />
-      )}
+      <div key={activeTab} className="tab-panel" role="tabpanel">
+        {activeTab === 'leaves' && (
+          <ManagerLeavePanel
+            leaves={leaves}
+            loading={loading}
+            onLeaveUpdated={handleLeaveUpdated}
+          />
+        )}
 
-      {activeTab === 'trainings' && (
-        <TrainingManagement
-          trainings={trainings}
-          employees={employees}
-          loading={loading}
-          onRefresh={() => loadAll(true)}
-        />
-      )}
+        {activeTab === 'trainings' && (
+          <TrainingManagement
+            trainings={trainings}
+            employees={employees}
+            loading={loading}
+            onRefresh={() => loadAll(true)}
+          />
+        )}
+      </div>
     </AppShell>
   );
 }

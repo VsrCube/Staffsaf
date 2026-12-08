@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays } from '../ui/AnimatedIcons';
 import DataTable from '../ui/DataTable';
 import StatusBadge from '../ui/StatusBadge';
 
@@ -15,6 +15,23 @@ function formatDate(dateStr) {
     year: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+function formatDateRange(startStr, endStr) {
+  if (!startStr && !endStr) return '—';
+  const s = new Date(startStr);
+  const e = new Date(endStr);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) {
+    return `${formatDate(startStr)} – ${formatDate(endStr)}`;
+  }
+  const sameYear = s.getUTCFullYear() === e.getUTCFullYear();
+  const startFormatted = s.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(sameYear ? {} : { year: 'numeric' }),
+    timeZone: 'UTC',
+  });
+  return `${startFormatted} – ${formatDate(endStr)}`;
 }
 
 function calculateDays(startStr, endStr) {
@@ -38,8 +55,8 @@ export default function LeaveHistory({ leaves = [], loading = false }) {
       key: 'dates',
       header: 'Dates',
       render: (row) => (
-        <span className="tabular-nums" style={{ fontWeight: 500 }}>
-          {formatDate(row.startDate)} — {formatDate(row.endDate)}
+        <span className="tabular-nums" style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
+          {formatDateRange(row.startDate, row.endDate)}
         </span>
       ),
     },
@@ -48,7 +65,7 @@ export default function LeaveHistory({ leaves = [], loading = false }) {
       header: 'Duration',
       align: 'center',
       render: (row) => (
-        <span className="tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+        <span className="tabular-nums" style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
           {calculateDays(row.startDate, row.endDate)}
         </span>
       ),
@@ -57,7 +74,9 @@ export default function LeaveHistory({ leaves = [], loading = false }) {
       key: 'reason',
       header: 'Reason',
       render: (row) => (
-        <span style={{ color: 'var(--text-secondary)' }}>{row.reason}</span>
+        <span style={{ color: 'var(--text-secondary)', display: 'inline-block', minWidth: 150, lineHeight: 1.45 }}>
+          {row.reason}
+        </span>
       ),
     },
     {
@@ -72,7 +91,9 @@ export default function LeaveHistory({ leaves = [], loading = false }) {
         row.approverRole ? (
           <StatusBadge status={row.approverRole} />
         ) : (
-          <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>Awaiting review</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: 13, whiteSpace: 'nowrap' }}>
+            Awaiting review
+          </span>
         ),
     },
   ];

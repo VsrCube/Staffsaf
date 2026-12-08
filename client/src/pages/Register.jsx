@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Moon, Sun, UserPlus } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight } from '../components/ui/AnimatedIcons';
 import { useAuth, getRoleHome } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../components/ui/Toast';
 import StaffSafLogo from '../components/ui/StaffSafLogo';
+import LoginRabbit from '../components/ui/LoginRabbit';
 
 export default function Register() {
   const { user, register } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -19,8 +18,27 @@ export default function Register() {
     department: 'Engineering',
     role: 'Employee',
   });
+  const [focusedField, setFocusedField] = useState('idle');
+  const [submitHovered, setSubmitHovered] = useState(false);
+  const [backHovered, setBackHovered] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const roleAttr = form.role ? form.role.toLowerCase() : 'employee';
+  const isFormFilled = Boolean(form.name.trim() && form.email.trim() && form.password.length > 0);
+  const rabbitMode =
+    focusedField === 'password'
+      ? 'shy'
+      : focusedField === 'name' || focusedField === 'email' || focusedField === 'department'
+        ? 'awe'
+        : 'idle';
+  const activeText =
+    focusedField === 'name'
+      ? form.name
+      : focusedField === 'department'
+        ? form.department
+        : form.email;
+  const lookProgress = Math.min(1, activeText.length / 22);
 
   useEffect(() => {
     if (user?.role) {
@@ -74,12 +92,15 @@ export default function Register() {
 
   return (
     <div
+      data-role={roleAttr}
       style={{
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: 'var(--bg-canvas)',
+        backgroundImage: 'var(--bg-canvas-gradient, none)',
         padding: '20px 24px 40px',
+        transition: 'background-color 260ms ease',
       }}
     >
       <header
@@ -95,6 +116,10 @@ export default function Register() {
       >
         <Link
           to="/"
+          onMouseEnter={() => setBackHovered(true)}
+          onMouseLeave={() => setBackHovered(false)}
+          onFocus={() => setBackHovered(true)}
+          onBlur={() => setBackHovered(false)}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -107,16 +132,6 @@ export default function Register() {
           <ArrowLeft size={15} />
           <span>Back to StaffSaf</span>
         </Link>
-
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="btn btn-secondary btn-sm"
-          aria-label={isDark ? 'Switch to Finnova light theme' : 'Switch to Helios dark theme'}
-        >
-          {isDark ? <Sun size={14} /> : <Moon size={14} />}
-          <span>{isDark ? 'Finnova' : 'Helios'}</span>
-        </button>
       </header>
 
       <main
@@ -137,14 +152,22 @@ export default function Register() {
             boxShadow: 'var(--shadow-md)',
           }}
         >
-          <div style={{ marginBottom: 22 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-              <StaffSafLogo size={30} />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: 22 }}>
+            <LoginRabbit
+              mode={rabbitMode}
+              lookProgress={lookProgress}
+              completed={submitHovered && isFormFilled}
+              sad={submitHovered && !isFormFilled}
+              waving={backHovered}
+              role={roleAttr}
+            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 14, marginBottom: 6 }}>
+              <StaffSafLogo size={24} />
               <span style={{ fontWeight: 700, fontSize: 15, fontFamily: 'var(--font-display)' }}>
                 StaffSaf
               </span>
             </div>
-            <h1 style={{ fontSize: 22, fontWeight: 700 }}>Create your account</h1>
+            <h1 style={{ fontSize: 21, fontWeight: 700 }}>Create your account</h1>
             <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginTop: 4 }}>
               Set up your profile to access your StaffSaf workspace.
             </p>
@@ -169,6 +192,8 @@ export default function Register() {
                 placeholder="Alex Morgan"
                 value={form.name}
                 onChange={(e) => updateField('name', e.target.value)}
+                onFocus={() => setFocusedField('name')}
+                onBlur={() => setFocusedField((prev) => (prev === 'name' ? 'idle' : prev))}
                 autoComplete="name"
                 required
               />
@@ -185,6 +210,8 @@ export default function Register() {
                 placeholder="alex@staffsaf.io"
                 value={form.email}
                 onChange={(e) => updateField('email', e.target.value)}
+                onFocus={() => setFocusedField('email')}
+                onBlur={() => setFocusedField((prev) => (prev === 'email' ? 'idle' : prev))}
                 autoComplete="email"
                 required
               />
@@ -202,6 +229,8 @@ export default function Register() {
                   placeholder="Engineering"
                   value={form.department}
                   onChange={(e) => updateField('department', e.target.value)}
+                  onFocus={() => setFocusedField('department')}
+                  onBlur={() => setFocusedField((prev) => (prev === 'department' ? 'idle' : prev))}
                 />
               </div>
 
@@ -233,6 +262,8 @@ export default function Register() {
                 placeholder="Minimum 6 characters"
                 value={form.password}
                 onChange={(e) => updateField('password', e.target.value)}
+                onFocus={() => setFocusedField('password')}
+                onBlur={() => setFocusedField((prev) => (prev === 'password' ? 'idle' : prev))}
                 autoComplete="new-password"
                 required
               />
@@ -242,10 +273,14 @@ export default function Register() {
               type="submit"
               className="btn btn-primary"
               disabled={submitting}
+              onMouseEnter={() => setSubmitHovered(true)}
+              onMouseLeave={() => setSubmitHovered(false)}
+              onFocus={() => setSubmitHovered(true)}
+              onBlur={() => setSubmitHovered(false)}
               style={{ width: '100%', marginTop: 6, padding: '11px 16px' }}
             >
-              <UserPlus size={16} />
               <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
+              <ArrowRight size={16} />
             </button>
           </form>
 
