@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -7,7 +9,11 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+const corsOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean)
+  : true;
+
+app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
@@ -24,6 +30,14 @@ app.use('/api/trainings', require('./routes/trainingRoutes'));
 app.use('/api', (req, res) => {
   res.status(404).json({ message: `Route not found: ${req.originalUrl}` });
 });
+
+const clientDistPath = path.resolve(__dirname, '../client/dist');
+if (fs.existsSync(path.join(clientDistPath, 'index.html'))) {
+  app.use(express.static(clientDistPath, { maxAge: '1h' }));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

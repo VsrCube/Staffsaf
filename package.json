@@ -1,0 +1,9 @@
+{
+  "name": "staffsaf",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix client install && npm --prefix client run build && npm --prefix server install --omit=dev",
+    "start": "node server/server.js"
+  }
+}
+

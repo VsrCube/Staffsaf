@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'staffsaf_token';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -26,7 +27,8 @@ async function request(path, { method = 'GET', body, headers = {}, ...rest } = {
     ...headers,
   };
 
-  const url = path.startsWith('/api') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
+  const apiPath = path.startsWith('/api') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
+  const url = `${API_BASE}${apiPath}`;
 
   const res = await fetch(url, {
     method,
